@@ -1,561 +1,185 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Document</title>
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap.min.css">
-    <script type="text/javascript" src="//code.jquery.com/jquery-latest.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-	<!-- Optional theme -->
-	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap-theme.min.css">
-    <link rel="stylesheet" href="Navigation.css">
-    <link rel="stylesheet" href="content.css">
-    <link rel="stylesheet" href="whatWedo.css">
-    <link rel="stylesheet" href="Howworks.css">
-    <link rel="stylesheet" href="Slideshow.css">
-    <link rel="stylesheet" href="newsletter.css">
-    <link rel="stylesheet" href="footer.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Brown Mans Studios</title>
+<meta name="description" content="The Brown Mans Studios makes small Android apps. First app: FormReady, a PDF and photo resizer for online forms.">
+<meta name="theme-color" content="#F3F6FC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C1530" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='18 18 72 72'%3E%3Crect x='18' y='18' width='72' height='72' rx='16' fill='%231F5EFF'/%3E%3Cpath d='M38,30 L62,30 L72,40 L72,78 L38,78 Z' fill='%23fff'/%3E%3Cpath d='M62,30 L62,40 L72,40 Z' fill='%23C9D6FF'/%3E%3Cpath d='M45,56 L52,63 L65,49' fill='none' stroke='%231F5EFF' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --paper: #F3F6FC;
+    --ink: #0E1A3A;
+    --muted: #4A5675;
+    --blue: #1F5EFF;
+    --line: #C3CEE8;
+    --field: #FFFFFF;
+    --error: #B8322A;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #0C1530;
+      --ink: #E6ECFA;
+      --muted: #A3AECB;
+      --blue: #86A5FF;
+      --line: #2B3A66;
+      --field: #111D42;
+      --error: #FF8277;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  a { color: var(--blue); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+  a:hover { text-decoration-thickness: 2px; }
+  a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 2px; }
+
+  .page { max-width: 40rem; margin: 0 auto; padding: 28px 16px 40px; }
+
+  .studio { display: flex; align-items: center; gap: 12px; font-weight: 650; font-size: 1rem; }
+  .studio svg { flex: none; }
+
+  h1 {
+    margin: 64px 0 16px;
+    font-size: clamp(2.1rem, 7vw, 3.3rem);
+    line-height: 1.06;
+    letter-spacing: -0.028em;
+    font-weight: 760;
+    max-width: 14ch;
+  }
+  .lead { margin: 0; color: var(--muted); max-width: 34rem; }
+
+  .app { margin-top: 72px; }
+  .app-head { display: flex; align-items: center; gap: 16px; }
+  .app-head svg { flex: none; border-radius: 14px; }
+  h2 { margin: 0; font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.015em; }
+  .app-head p { margin: 2px 0 0; color: var(--muted); font-size: 0.95rem; }
+  .app > p { margin: 24px 0 0; max-width: 34rem; }
+
+  /* The form field every applicant has met, before and after FormReady. */
+  fieldset.upload {
+    margin: 28px 0 0;
+    padding: 6px 16px 10px;
+    border: 1.5px solid var(--line);
+    border-radius: 6px;
+    background: var(--field);
+  }
+  fieldset.upload legend { padding: 0 6px; margin-left: -6px; font-size: 0.9rem; color: var(--muted); }
+  .file {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "name size" "status status";
+    column-gap: 16px;
+    padding: 12px 0;
+  }
+  .file + .file { border-top: 1px solid var(--line); }
+  .file .name { grid-area: name; font-weight: 550; overflow-wrap: anywhere; }
+  .file .size { grid-area: size; }
+  .file .status { grid-area: status; display: flex; align-items: center; gap: 6px; font-size: 0.92rem; }
+  .file svg { flex: none; }
+  .too-big .size { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--error); }
+  .too-big .status { color: var(--error); }
+  .fits .size { font-weight: 650; }
+  .fits .status { color: var(--blue); font-weight: 550; }
+  @media (min-width: 520px) {
+    .file { grid-template-columns: 1fr auto 11.5rem; grid-template-areas: "name size status"; align-items: center; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fits { animation: arrive 420ms cubic-bezier(0.2, 0.7, 0.2, 1) 900ms both; }
+    @keyframes arrive { from { opacity: 0; transform: translateY(6px); } }
+  }
+
+  ul.does { margin: 28px 0 0; padding: 0; list-style: none; max-width: 34rem; }
+  ul.does li { position: relative; padding-left: 26px; margin-top: 10px; }
+  ul.does li::before {
+    content: ""; position: absolute; left: 2px; top: 0.62em;
+    width: 10px; height: 10px; border-radius: 2px; background: var(--blue);
+  }
+
+  .status-line { margin: 28px 0 0; font-weight: 600; }
+  .app .links { margin: 8px 0 0; }
+
+  footer { margin-top: 88px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.92rem; }
+  footer p { margin: 0 0 6px; }
+</style>
 </head>
 <body>
-    <div class="container-fluid background">
-        
-        <nav class="navbar navbar-inverse navbar-default">
-            <div class="container">
-              <!-- Brand and toggle get grouped for better mobile display -->
-              <div class="navbar-header">
-                <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" aria-expanded="false" data-target="#navbar-collapse-1">
-                 <div><span class="icon-bar"></span>
-                    <span class="icon-bar"></span>
-                    <span class="icon-bar"></span></div>
-                </button>
-                <a class="navbar-brand" href="#"><img class="logo" src="./img/logo.png"/></a>
-              </div>
-          
-              <!-- Collect the nav links, forms, and other content for toggling -->
-              <div class="collapse navbar-collapse" id="navbar-collapse-1">
-                <ul class="nav navbar-nav navbar-right">
-                  <li><a class="active a" href="#">Deals</a></li>
-                  <li><a href="#" class="a">About us</a></li>
-                  <li><a href="#" class="a">Blog</a></li>
-                  <li><a href="#" class="a">Sign up</a></li>
-                </ul>
+<div class="page">
+  <header class="studio">
+    <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+      <rect width="36" height="36" rx="9" fill="#1F5EFF"/>
+      <path d="M11 25V11h6.2c3 0 4.6 1.3 4.6 3.5 0 1.4-.8 2.4-2 2.8 1.6.3 2.6 1.5 2.6 3.1 0 2.4-1.8 4.6-5 4.6H11Zm3-8.2h2.8c1.3 0 2-.6 2-1.6s-.7-1.6-2-1.6H14v3.2Zm0 5.6h3.1c1.5 0 2.3-.7 2.3-1.8s-.8-1.8-2.3-1.8H14v3.6Z" fill="#fff"/>
+      <circle cx="26.5" cy="23.5" r="2.5" fill="#C9D6FF"/>
+    </svg>
+    <span>The Brown Mans Studios</span>
+  </header>
 
-</div>
-</nav>
-       
-<div class="content_grid_container">
+  <main>
+    <h1>Small Android apps that do one job well.</h1>
+    <p class="lead">The Brown Mans Studios is an independent Android developer. The first app helps with something everyone who applies online runs into: files that are too big for the form.</p>
 
-    <div class="head_grid"><h1 class="head">Efficient, Transparent private Market.</h1></div>
-<div>
-    <table>
-        <tr>
-            <td>&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</td>
-    <td><div class="count"> <span class="counter" style="color: white;">$</span><div class="counter" data-count="73546150">0</div></div></td>
-    </tr>
-    <tr>
-        <td colspan="2" style="color:white" id=text>
-    Total no of organization and customers combined*</td>
-    </tr>
-    </table>
-    
-    <!-- <table>
-        <tr>
-            <td>&nbsp; &nbsp; &nbsp;</td>
-    <td><div class="count"> <span class="counter" style="color: white;">$</span><div class="counter" data-count="73546150">0</div></div></td>
-    </tr>
-    <tr>
-        <td colspan="2">
-    <div class="text">Total no of organization and customers combined</div></td>
-    </tr>
-    </table>-->
-</div> 
-
-    <!-- <div class="count">
-        <span class="counter" style="color: white;">$</span><div class="counter" data-count="73546150">0</div>
-</div>
-<div><p style="color: white;">Ttegdsn djxygh sdxhc djzhx sdjh*</p></div>
-</div> -->
-<!-- <span>Tijhmjjgjhbn</span> -->
-
-    <div class="button_grid1">
-    
-        <button class="but allbutton"><img class="imgbut" src="./img/graph.png"> &nbsp Sell Shares</button>
-        <button class="but allbutton"><img class="imgbut" src="./img/graph.png">&nbsp Invest</button>
-    
-    </div>
-    
-    <div class="invest_grid Inv"> <span>200 + Investors &nbsp &nbsp 50+countries</span>
-       </div>
-    
-    
-    
-    </div>
-
-
-    </div>
-
-
-    <!-- what we do -->
-
-    
-   <div class="Grid-container whatWeDo">
-    <div class="header">
-        <div class="logoImg"><img class="img" src="./img/2.png" alt="Logo"/></div>
-        <h1 style="color: blue">WHAT WE DO?</h1>
-        <!-- <hr class="hr" style="width: 40%;"> -->
-      
-        
+    <section class="app" aria-labelledby="formready">
+      <div class="app-head">
+        <svg width="64" height="64" viewBox="18 18 72 72" aria-hidden="true">
+          <rect x="18" y="18" width="72" height="72" fill="#1F5EFF"/>
+          <path d="M38,30 L62,30 L72,40 L72,78 L38,78 Z" fill="#FFFFFF"/>
+          <path d="M62,30 L62,40 L72,40 Z" fill="#C9D6FF"/>
+          <path d="M45,56 L52,63 L65,49" fill="none" stroke="#1F5EFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <h2 id="formready">FormReady</h2>
+          <p>PDF &amp; photo resizer for online forms</p>
         </div>
-    <div class="Grid1 animation box">
-        <p>Unique data analytics plateform combiness machine learning and industry insight</p>
-       <div class="overlay">
-                  <div class="text">lorem Epsium jhs sesdjghds efsdx efsd ersd esd sd rds</div>
-                </div>
-        
+      </div>
+
+      <p>Application forms ask for “PDF, max 300 KB” or “photo 20–50 KB”. FormReady gets your files under those limits, on your phone, in a few taps.</p>
+
+      <fieldset class="upload">
+        <legend>Upload your marksheet (PDF, max 300 KB)</legend>
+        <div class="file too-big">
+          <span class="name">marksheet.pdf</span>
+          <span class="size">2.4 MB</span>
+          <span class="status">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            File too large
+          </span>
         </div>
-    <div class="Grid2 animation box">
-         <p>Liquidity for private and secondary market</p>
-        <div class="overlay">
-                  <div class="text">lorem Epsium jhs sesdjghds efsdx efsd ersd esd sd rds</div>
-                </div>
-        </div>    
-    
-   
-    <div  class="Grid3 animation box">
-         <p>Effiecient, seamless matching of buyers and sellers across grobe</p>
-        <div class="overlay">
-                  <div class="text">lorem Epsium jhs sesdjghds efsdx efsd ersd esd sd rds</div>
-                </div></div>    
-    
-   <div class="Grid4 animation box">
-         <p>Extensive investpr network and syndication plateform across Asia and Middle East</p>
-        <div class="overlay">
-                  <div class="text">lorem Epsium jhs sesdjghds efsdx efsd ersd esd sd rds</div>
-                </div>
-        </div>    
- </div>
-
-<!-- HOW IT WORKS -->
-<h1 style="color: blue;">HOW IT WORKS</h1>
-<div class="flow">
-    <div class="left">
-        <!-- <h1>HOW IT WORKS</h1> -->
-        <table style="margin-top: 50px;">
-            
-            <tr>
-                <td></td>
-                <td></td>
-                <td class="headerText">Buyer</td>
-
-            </tr>
-            <tr>
-                <td></td>
-                <td></td>
-                <td><div class="c1"></div></td>
-
-            </tr>
-            <tr>
-                <td></td>
-                <td></td>
-                <td><div class="v2"></div></td>
-
-            </tr>
-            <tr>
-                <td>Accrediation Process</td>
-                <td><i class="fa fa-address-card-o" style="color:rgb(60, 68, 145)" aria-hidden="true"></i></td>
-                <td><div class="c1"></div></td>
-
-            </tr>
-            <tr>
-                <td></td>
-                <td></td>
-                <td><div class="v2"></div></td>
-
-            </tr>
-            <tr>
-                <td>See Live Deals</td>
-                <td><i class="fa fa-handshake-o" style="color:rgb(60, 68, 145)" aria-hidden="true"></i></td>
-                <td><div class="c1"></div></td>
-
-            </tr>
-            <tr>
-                <td></td>
-                <td></td>
-                <td><div class="v2"></div></td>
-
-            </tr>
-            <tr>
-                <td>Compare to confirm interest</td>
-                <td><i class="fa fa-shopping-cart"style="color:rgb(60, 68, 145)" aria-hidden="true"></i></td>
-                <td><div class="c1"></div></td>
-
-            </tr>
-            <tr>
-                <td></td>
-                <td></td>
-                <td><div class="v2"></div></td>
-                <!-- <i class="fa fa-file-text-o" aria-hidden="true"></i> -->
-                <!-- <i class="fa fa-map-marker" aria-hidden="true"></i> -->
-            </tr>
-            <tr>
-                <td>Complete Paperwork</td>
-                <td><i class="fa fa-file-text-o" style="color:rgb(60, 68, 145)" aria-hidden="true"></i></td>
-                <td><div class="c1"></div></td>
-
-            </tr>
-            <tr>
-                <td></td>
-                <td></td>
-                <td><div class="v2"></div></td>
-                <!-- <i class="fa fa-file-text-o" aria-hidden="true"></i> -->
-                <!-- <i class="fa fa-map-marker" aria-hidden="true"></i> -->
-            </tr>
-            <tr>
-                <td>Track your investment</td>
-                <td><i class="fa fa-map-marker" style="color:rgb(60, 68, 145)" aria-hidden="true"></i></td>
-                <td><div class="c1"></div></td>
-
-            </tr>
-            <tr>
-               
-                <td></td>
-                <td></td>
-                <td><div class="v2"></div></td>
-
-            </tr>
-        </table>
-    </div>
-
-    <div class="right">
-
- <table style="margin-top: 50px;">
-            <tr>
-                <td class="headerText">Seller</td>
-                <td></td>
-                <td></td>
-            </tr>
-            <tr>
-                <td><div class="c1"></div></td>
-                <td></td>
-                <td></td>
-            </tr>
-            <tr>
-                <td><div class="v2"></div></td>
-                <td></td>
-                <td></td>
-            </tr>
-            <tr>
-                <td><div class="c1"></div></td>
-                
-                <td><i class="fa fa-user-plus" style="color:rgb(60, 68, 145)" aria-hidden="true"></i></td>
-                <td>Sign up</td>
-
-            </tr>
-            <tr>
-                <td><div class="v2"></div></td>
-                <td></td>
-                <td></td>
-                
-
-            </tr>
-            <tr>
-                <td><div class="c1"></div></td>
-               
-                <td><i class="fa fa-keyboard-o" style="color:rgb(60, 68, 145)" aria-hidden="true"></i></td>
-                <td>Enter company details</td>
-
-            </tr>
-            <tr>
-                <td><div class="v2"></div></td>
-                <td></td>
-                <td></td>
-                
-
-            </tr>
-            <tr>
-                <td><div class="c1"></div></td>
-               
-                <td><i class="fa fa-phone" style="color:rgb(60, 68, 145)" aria-hidden="true"></i></td>
-               
-                <td>Phone call to explain process</td>
-            </tr>
-            <tr>
-                <td><div class="v2"></div></td>
-                <td></td>
-                <td></td>
-               
-
-            </tr>
-            <tr>
-                <td><div class="c1"></div></td>
-               
-                <td><i class="fa fa-phone" style="color:rgb(60, 68, 145)" aria-hidden="true"></i></td>
-               
-                <td>Phone call to explain process</td>
-            </tr>
-            <tr>
-                <td><div class="v2"></div></td>
-                <td></td>
-                <td></td>
-               
-
-            </tr>
-            <tr>
-                <td><div class="c1"></div></td>
-               
-                <td><i class="fa fa-money" style="color:rgb(60, 68, 145)" aria-hidden="true"></i></td>
-               
-                <td>Get Liquidity</td>
-            </tr>
-            <tr>
-                <td><div class="v2"></div></td>
-                <td></td>
-                <td></td>
-               
-
-            </tr>
-        </table>
-
-
-    </div>
-</div>
-<!-- Grid for works FEATURE DEALS -->
-
-<div class="Grid-container">
-    <div class="header">
-    <h1 style="color: blue">FEATURE DEALS</h1>
-    <!-- <hr class="hr" style="width: 40%"> -->
-    </div>
-        
-     <div class="Grid1 boxe box"><img id="logo"  src="./img/2.png" alt="Logo"></div>
-     <div class="Grid2 boxe box"><img id="logo" src="./img/2.png" alt="Logo"></div>
-     <div class="Grid3 boxe box"><img id="logo" src="./img/2.png" alt="Logo"></div>
-     <div class="Grid4 boxe box"><img id="logo" src="./img/2.png" alt="Logo"></div>
-
-    
-    </div>
-    <div class="buttonDeta allbutton"> <button class="but allbutton">View Details</button></div>
-    </div>
-    
-<div class="slideshow-container">
-
-<div class="mySlides">
- 
-   <div class="slide"><p>Logzhgmncuhbj dsjhcgbshd suycb yashzb asyhzasygdkhj asyzhj asyghzd </p></div>
-
-</div>
-
-<div class="mySlides">
-    <div class="slide"><p>865325 dsjhcgbshd suycb yashzb asyGzdjh asygdkhj asyzhj asyghzd </p></div>
- </div>
- 
- <div class="mySlides">
-     <div class="slide"><p>525 dsjhcgbshd suycb yashzb asyhza szxyjghas djh asygdkhj asyzhj asyghzd </p></div>
- 
- </div>
- </div>
- <br>
- 
- <div style="text-align:center">
-   <span class="dot" onclick="currentSlide(1)"></span> 
-   <span class="dot" onclick="currentSlide(2)"></span> 
-   <span class="dot" onclick="currentSlide(3)"></span> 
- </div>
- 
- <div class="News">
-    <h1>News Letter</h1>
-    <p class="texxt">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.” The purpose of lorem ipsum is to create a natural looking block of text</p>
-    <div class="input">
-    <input id="subscribe" type="email" placeholder="Enter Email*">
-    <span><a href="index.html"><button id="subsBut" class="allbutton">Subscribe</button></a></span>
+        <div class="file fits">
+          <span class="name">marksheet.pdf</span>
+          <span class="size">296 KB</span>
+          <span class="status">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Ready to upload
+          </span>
         </div>
+      </fieldset>
+
+      <ul class="does">
+        <li>Turn photos into one PDF under the size limit you type.</li>
+        <li>Resize photos and signatures to the exact pixels, centimetres or KB a form asks for.</li>
+        <li>Merge, split and compress PDFs.</li>
+        <li>Works offline. Your files never leave your phone.</li>
+      </ul>
+
+      <p class="status-line">Coming soon to Google Play.</p>
+      <p class="links"><a href="privacy.html">FormReady privacy policy</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Questions or problems with an app? Email <a href="mailto:prashant23shukla@gmail.com">prashant23shukla@gmail.com</a></p>
+    <p>© 2026 The Brown Mans Studios</p>
+  </footer>
 </div>
-
-<!-- FOOTER -->
-<footer class="footer" id="footer">
-    <div class="f1">
-           <h1 >Our Vision</h1>
-           <hr align="left" width="50%">
-           <p style="color: white">to create value in <br> equitry for investment</p>
-           
-           </div>
-           <div class="f2">
-           <h1>Quick Links</h1>
-           <hr align="left" width="50%">
-                 <p style="color: white">to create value in <br> equitry for investment</p>
-           
-           
-           </div> 
-     <div class="f3">
-         <h1>Address</h1>
-         <hr align="left" width="100%">
-         <ul type="square" style="color: white">
-             <li>abcd andcdjhddskjsdd</li>
-             <li>945282658566</li>
-             <li>abcd@gmail.com</li>
-         
-         </ul>
-   
-           
-           
-           </div>
-    
-           
-       </footer>
-<!-- <div>
-    <h1>
-        hgjhjk
-    </h1>
-    <h1>
-        hgjhjk
-    </h1>
-    <var><var><var><h1>
-        hgjhjk
-    </h1></var></var></var>
-    <h1>
-        hgjhjk
-    </h1>
-    <h1>
-        hgjhjk
-    </h1>
-    <h1>
-        hgjhjk
-    </h1>
-    <h1>
-        hgjhjk
-    </h1>
-    <h1>
-        hgjhjk
-    </h1>
-    <h1>
-        hgjhjk
-    </h1>
-    <h1>
-        hgjhjk
-    </h1>
-    <h1>
-        hgjhjk
-    </h1>
-    <h1>
-        hgjhjk
-    </h1>
-    <h1>
-        hgjhjk
-    </h1>
-    <h1>
-        hgjhjk
-    </h1>
-    <h1>
-        hgjhjk
-    </h1><h1>
-        hgjhjk
-    </h1>
-    <h1>
-        hgjhjk
-    </h1>
-    <h1>
-        hgjhjk
-    </h1>
-    <h1>
-        hgjhjk
-    </h1>
-    <h1>
-        hgjhjk
-    </h1>
-    <h1>
-        hgjhjk
-    </h1>
-    <h1>
-        hgjhjk
-    </h1>
-</div> -->
-<script>
-jQuery(function($){
-    var $navbar = $('.navbar');
-    $(window).scroll(function(event) {
-    var $current = $(this).scrollTop();
-         if( $current > 0 ){
-              $navbar.addClass('navbar-color');
-         } else {
-              $navbar.removeClass('navbar-color');
-         }
-    });
- });
- </script>
- <script>
-//  Add active class to the current button (highlight it)
-var header = document.getElementById("navbar-collapse-1");
-var btns = header.getElementsByClassName("a");
-for (var i = 0; i < btns.length; i++) {
-  btns[i].addEventListener("click", function() {
-  var current = document.getElementsByClassName("active");
-  current[0].className = current[0].className.replace(" active", "none");
-  this.className += " active";
-  });
-}
-</script>
-<script>
-
-    $('.counter').each(function() {
-      var $this = $(this),
-          countTo = $this.attr('data-count');
-      
-      $({ countNum: $this.text()}).animate({
-        countNum: countTo
-      },
-    
-      {
-    
-        duration: 8000,
-        easing:'linear',
-        step: function() {
-          $this.text(Math.floor(this.countNum));
-        },
-        complete: function() {
-          $this.text(this.countNum);
-          //alert('finished');
-        }
-    
-      });  
-      
-      
-    
-    });
-    </script>
- <script>
-    var slideIndex = 1;
-    showSlides(slideIndex);
-
-    function plusSlides(n) {
-      showSlides(slideIndex += n);
-    }
-
-    function currentSlide(n) {
-      showSlides(slideIndex = n);
-    }
-
-    function showSlides(n) {
-      var i;
-      var slides = document.getElementsByClassName("mySlides");
-      var dots = document.getElementsByClassName("dot");
-      if (n > slides.length) {slideIndex = 1}    
-      if (n < 1) {slideIndex = slides.length}
-      for (i = 0; i < slides.length; i++) {
-          slides[i].style.display = "none";  
-      }
-      for (i = 0; i < dots.length; i++) {
-          dots[i].className = dots[i].className.replace(" active", "");
-      }
-      slides[slideIndex-1].style.display = "block";  
-      dots[slideIndex-1].className += " active";
-    }
-    </script>
-</script>
-	<script src="//code.jquery.com/jquery-2.1.1.min.js"></script>
-	<!-- Latest compiled and minified JavaScript -->
-	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.2.0/js/bootstrap.min.js"></script>
-    
 </body>
 </html>
