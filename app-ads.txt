@@ -1,0 +1,2 @@
+# app-ads.txt for The Brown Mans Studios (FormReady)
+google.com, pub-9771072131821235, DIRECT, f08c47fec0942fa0
